@@ -143,6 +143,14 @@ Put in your latitude, longitude and altitude (meters) and save. Without it the
 games use 0/0. Also set the game's own **Elevation** (Settings → Required): that one
 drives ball flight.
 
+## Backup
+
+The launcher keeps a copy of the whole install (your Rapsodo sign-in, settings and
+downloaded games) in `~/.rapsodo-golf-backup`, refreshed when the app starts and quits.
+If the install folder goes missing, opening the app restores it. The copy takes almost
+no extra disk space. It isn't an off-computer backup. To remove everything for good,
+delete that folder too.
+
 ## Troubleshooting
 
 | You see | Do this |

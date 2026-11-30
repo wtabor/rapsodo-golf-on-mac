@@ -1,6 +1,8 @@
 # Open follow-ups
 
 ## Bugs
+- [x] Missing install loses sign-in and games: backup.sh added (11/30/2026)
+- [x] Cmd+V paste: fixed in 10-install-wine.sh, owner confirmed (11/30/2026)
 - [x] App self-update ends play.sh: fixed in play.sh, tested (11/26/2026) ([note](notes/2026-11-26-install-folder-missing.md))
 - [ ] 26.7.3 user: session fails after shots; get logs ([note](notes/2026-11-16-tahoe-26-7-3-session-drop-report.md))
 - [x] Real shots with TetherKit clear-halt: link held, shot + video OK (11/18/2026)

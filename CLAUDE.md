@@ -265,6 +265,12 @@ Read first: `README.md`, then `notes/2026-10-19-rapsodo-golf-pc-app-on-mac.md`
   `RapsodoGolf.exe --updated` (unpatched, no launch flags). play.sh waits for that
   process, or for the installer to be gone (never interrupting it), then re-execs, max 2
   (`notes/2026-11-26-install-folder-missing.md`).
+- **Install backup (11/30/2026):** after the install folder vanished (11/26, cause
+  unknown), `scripts/backup.sh save` APFS-clones `RGM_HOME` to
+  `~/.rapsodo-golf-backup` at each launch (nothing running) and after the app quits;
+  `restore` (play.sh, install.sh) brings it back only when `RapsodoGolf.exe` is
+  missing, moving any remains to `<RGM_HOME>.broken-<date>`. `RGM_BACKUP=0` off.
+  Restore of a real install, and sign-in surviving it, not yet tried.
 - A Rapsodo app auto-update, or a new game download, undoes the patches →
   `scripts/40-apply-patches.sh`, then `scripts/45-install-dxvk.sh`, then
   `scripts/47-install-mediamtx.sh`.

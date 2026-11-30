@@ -22,4 +22,11 @@ fi
 # never see a second display. Report EXTEND when 2+ displays are active.
 python3 -I "$(dirname "$0")/patch_wine_topology.py" "$RGM_WINE_BIN/../lib/wine/x86_64-unix/win32u.so" ||
   echo "note: display topology patch not applied (Extended Screens won't see a second display)" >&2
+# Wine makes Command act as Alt, so Command+V doesn't paste (the Rapsodo sign-in
+# form, for one). Make both Command keys act as Control.
+for key in LeftCommandIsCtrl RightCommandIsCtrl; do
+  WINEPREFIX="$RGM_PREFIX" WINEDEBUG=-all "$RGM_WINE_BIN/wine" reg add \
+    'HKCU\Software\Wine\Mac Driver' /v "$key" /t REG_SZ /d y /f >/dev/null ||
+    echo "note: Command+V won't paste in the app (couldn't set $key)" >&2
+done
 echo "Wine ready."

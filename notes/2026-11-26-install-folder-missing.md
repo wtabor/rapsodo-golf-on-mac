@@ -25,3 +25,9 @@
   Finish clicked by a small Win32 helper, play.sh restarted, all patches applied to
   1.1.0, app up with its flags. Installer closed without starting the app: stub test only.
 - compat check and tier 1 updated. Monitor not involved / not tested.
+
+## 11/30/2026
+- Mid-session game patch confirmed with a real download: Driving Range 1.16.0 was
+  patched while the app ran (heal log).
+- `scripts/backup.sh` added (clone to `~/.rapsodo-golf-backup`, restore when the app is
+  missing). Tier 1 covers it on a fake install; not yet restored on a real one.

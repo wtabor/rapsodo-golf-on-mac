@@ -101,6 +101,11 @@ WINEPREFIX="$RGM_PREFIX" "$RGM_WINE_BIN/wineserver" -k 2>/dev/null || true
 # wineserver -k can't reach processes whose server crashed; they'd stay frozen.
 server_running || kill_wine
 
+# Nothing is running now: bring a missing install back from its backup, or else
+# refresh the backup (sign-in, settings, games). Never fatal.
+"$d/backup.sh" restore || echo "warning: restoring the backup failed" >&2
+"$d/backup.sh" save || echo "warning: saving the backup failed" >&2
+
 # Install any newer version of this project from GitHub, then start over with the
 # new play.sh (see update.sh). After the cleanup above, so no stale Wine process is
 # around while the update re-applies the fixes. RGM_UPDATED stops a second check.
@@ -292,4 +297,6 @@ if [ "$wrc" = 3 ]; then
   keeps happening, open an issue and attach ~/Library/Logs/RapsodoGolf-Wine-crashed.log
   and the newest wineserver crash report (Console app → Crash Reports → wineserver)."
 fi
+# Also after the session, so a new sign-in or game download is in the backup.
+"$d/backup.sh" save || echo "warning: saving the backup failed" >&2
 exit "$rc"

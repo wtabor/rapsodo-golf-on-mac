@@ -144,6 +144,7 @@ t1_update() {
     fail "play.sh restarts after an update (exit 3)" "the update.sh exit-3 contract changed"
   fi
   t1_app_update
+  t1_backup
 }
 
 # play.sh's two helpers for Rapsodo's self-update, against a sample log and a stub
@@ -177,6 +178,39 @@ t1_app_update() {
     pass "play.sh restarts after Rapsodo's self-update"
   else
     fail "play.sh restarts after Rapsodo's self-update" "${problems#; }"
+  fi
+}
+
+# backup.sh on a fake install: save, lose the folder, restore; never restore over a
+# working install or into another install folder.
+t1_backup() {
+  local sb="$WORK/backup" problems="" home app
+  home="$sb/home"
+  app="$home/prefix/drive_c/Program Files/RapsodoGolf/RapsodoGolf.exe"
+  mkdir -p "$(dirname "$app")"
+  : >"$app"
+  : >"$home/prefix/user.reg"
+  echo signed-in >"$home/prefix/session"
+  bk() { RGM_HOME="${2:-$home}" RGM_BACKUP_DIR="$sb/copy" RGM_BACKUP=1 "$RGM_REPO/scripts/backup.sh" "$1" >/dev/null 2>&1; }
+  bk save || problems="$problems; save failed"
+  echo changed >"$home/prefix/session"
+  bk restore
+  grep -q changed "$home/prefix/session" || problems="$problems; restored over a working install"
+  rm -rf "$home"
+  bk restore "$sb/other"
+  [ ! -e "$sb/other" ] || problems="$problems; restored into another install folder"
+  bk restore || problems="$problems; restore failed"
+  [ -f "$app" ] && grep -q signed-in "$home/prefix/session" || problems="$problems; files not restored"
+  rm -f "$app"
+  bk save
+  [ -f "$sb/copy/home/prefix/drive_c/Program Files/RapsodoGolf/RapsodoGolf.exe" ] ||
+    problems="$problems; a broken install replaced the backup"
+  bk restore
+  [ -f "$app" ] && ls -d "$home".broken-* >/dev/null 2>&1 || problems="$problems; partial install not set aside"
+  if [ -z "$problems" ]; then
+    pass "backup.sh saves and restores the install"
+  else
+    fail "backup.sh saves and restores the install" "${problems#; }"
   fi
 }
 

@@ -8,6 +8,11 @@ d="$(dirname "$0")"
 . "$d/env.sh"
 rapsodo_page="https://rapsodo.com/pages/rapsodo-studios-for-pc"
 
+# A reinstall after the install folder went missing: restore the backup instead of
+# starting empty.
+[ -n "${RGM_REINSTALL:-}" ] || "$d/backup.sh" restore ||
+  echo "note: restoring the backup failed" >&2
+
 installer="${1:-}"
 if [ -f "$RGM_APP_DIR/RapsodoGolf.exe" ] && [ -z "${RGM_REINSTALL:-}" ]; then
   installer=""
