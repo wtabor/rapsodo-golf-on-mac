@@ -260,6 +260,11 @@ Read first: `README.md`, then `notes/2026-10-19-rapsodo-golf-pc-app-on-mac.md`
   play.sh hardcode. Test 0.6.0 (10/27/2026) passes since Fix 7 finds its timer by
   structure (`notes/2026-10-30-rapsodo-release-watch.md`). Scheduled workflows in public
   repos stop after 60 days without repository activity.
+- **App self-update (11/26/2026):** the app downloads the update, logs `[SL-758] calling
+  quitAndInstall()` and quits. The installer waits on its **Finish** button, then starts
+  `RapsodoGolf.exe --updated` (unpatched, no launch flags). play.sh waits for that
+  process, or for the installer to be gone (never interrupting it), then re-execs, max 2
+  (`notes/2026-11-26-install-folder-missing.md`).
 - A Rapsodo app auto-update, or a new game download, undoes the patches →
   `scripts/40-apply-patches.sh`, then `scripts/45-install-dxvk.sh`, then
   `scripts/47-install-mediamtx.sh`.

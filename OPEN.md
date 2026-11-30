@@ -1,6 +1,7 @@
 # Open follow-ups
 
 ## Bugs
+- [x] App self-update ends play.sh: fixed in play.sh, tested (11/26/2026) ([note](notes/2026-11-26-install-folder-missing.md))
 - [ ] 26.7.3 user: session fails after shots; get logs ([note](notes/2026-11-16-tahoe-26-7-3-session-drop-report.md))
 - [x] Real shots with TetherKit clear-halt: link held, shot + video OK (11/18/2026)
 - [x] Range 1.16.0 ArmDevice timeout: gone after monitor recharge (11/18/2026)

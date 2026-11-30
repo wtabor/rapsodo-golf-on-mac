@@ -54,6 +54,20 @@ save_crash_logs() {
     cp "$l" "${l%.log}-crashed.log" 2>/dev/null || true
   done
 }
+# The app updates itself: it starts Rapsodo's installer and quits. The installer
+# ends on a "Finish" button and then starts the new version, which is unpatched and
+# has none of our launch flags. Wait (never interrupt the installer) until that copy
+# runs, or the installer is gone (closed without starting it), then start play.sh
+# over, which closes any such copy, re-applies the fixes and starts the app properly.
+app_updating() { grep -q "SL-758\] calling quitAndInstall" "$RGM_LOG" 2>/dev/null; }
+wait_for_update() {
+  local gone=0
+  while [ "$gone" -lt "${RGM_UPDATE_GRACE:-15}" ]; do
+    pgrep -f 'RapsodoGolf\.exe.* --updated' >/dev/null && return 0
+    if pgrep -f 'super-app-clm-updater.*Setup\.exe' >/dev/null; then gone=0; else gone=$((gone + 1)); fi
+    sleep 1
+  done
+}
 # With any core limit above 0, wineserver skips its own SIGSEGV handler (which just
 # prints "wineserver crashed" and exits), so a crash leaves a macOS crash report
 # with the faulting address: wineserver-*.ips in ~/Library/Logs/DiagnosticReports or
@@ -256,6 +270,16 @@ if [ "$wrc" != 3 ] && ! app_server_alive && [ -n "$(wine_pids)" ]; then
     kill_wine
     wrc=3
   fi
+fi
+if [ "$wrc" != 3 ] && app_updating; then
+  updates=$((${RGM_APP_UPDATES:-0} + 1))
+  [ "$updates" -le 2 ] || fail "Rapsodo Golf keeps updating itself. Start it again from the Dock later."
+  echo "Rapsodo Golf is updating itself. When its setup window says it is complete,"
+  echo "click Finish (it may be behind other windows). The app then restarts."
+  wait_for_update
+  sleep 3 # let the installer finish exiting
+  echo "Restarting with the Wine fixes..."
+  RGM_APP_UPDATES=$updates RGM_UPDATED=1 exec "$d/play.sh" "$@"
 fi
 if [ "$wrc" = 3 ]; then
   save_crash_logs

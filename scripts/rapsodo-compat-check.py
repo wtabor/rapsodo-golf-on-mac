@@ -69,11 +69,13 @@ IMPACT = {
 APP_NAME = "super-app-clm"  # %APPDATA%\\super-app-clm (userData) holds mediamtx\\
 MEDIAMTX_DIR_CODE = b'getPath("userData"), "mediamtx"'
 GAMES_DIR_CODE = b'"Rapsodo", "SuperApp", "games"'  # C:\\ProgramData\\Rapsodo\\SuperApp\\games
-# Log lines play.sh waits for (device-manager retry, new-game patching).
+# Log lines play.sh waits for (device-manager retry, new-game patching,
+# restart after a self-update).
 PLAY_SH_LOG_LINES = [
     b"DEBUG: start device manager",
     b"device manager server start failed",
     b"download game end",
+    b"[SL-758] calling quitAndInstall",
 ]
 
 
@@ -240,7 +242,7 @@ def check(app: Path, work: Path, feed_url: str | None = None) -> list[tuple[str,
         for line in PLAY_SH_LOG_LINES:
             ok = line in data
             rows.append(("PASS" if ok else "FAIL", "play.sh", f"app still logs `{line.decode()}`",
-                         "" if ok else "play.sh's retry or new-game patching keys on it"))
+                         "" if ok else "play.sh's retry, new-game patching or self-update restart keys on it"))
 
         # A channel's builds point at that channel's own feed.
         m = re.search(rb'updaterFeedURL:\s*"([^"]+)"', data)

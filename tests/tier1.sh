@@ -143,6 +143,41 @@ t1_update() {
   else
     fail "play.sh restarts after an update (exit 3)" "the update.sh exit-3 contract changed"
   fi
+  t1_app_update
+}
+
+# play.sh's two helpers for Rapsodo's self-update, against a sample log and a stub
+# pgrep: spot the update, wait while the installer runs, and stop waiting once the new
+# app runs or the installer is gone.
+t1_app_update() {
+  local sb="$WORK/appupdate" problems="" rc
+  local setup='C:\x\super-app-clm-updater\pending\Rapsodo Golf-Windows-1.1.0-Setup.exe --updated --force-run'
+  local app='C:\Program Files\RapsodoGolf\RapsodoGolf.exe --updated '
+  mkdir -p "$sb"
+  sed -n '/^app_updating() /,/^}/p' "$RGM_REPO/scripts/play.sh" >"$sb/fn.sh"
+  printf 'DEBUG: [SL-758] update-not-available, proceeding to app\n' >"$sb/plain.log"
+  printf 'DEBUG: [SL-758] calling quitAndInstall()\n' >"$sb/update.log"
+  # $1 = log, $2 = command line the stub pgrep sees. Exit 142: still waiting after 3 s.
+  # shellcheck disable=SC2016  # expanded by the inner bash
+  au() {
+    RGM_LOG="$sb/$1" RUNNING="$2" RGM_UPDATE_GRACE=1 with_timeout 3 bash -c '
+      pgrep() { printf "%s\n" "$RUNNING" | grep -qE -- "$2"; }
+      . "$0"; app_updating || exit 10; wait_for_update' "$sb/fn.sh" 2>/dev/null
+  }
+  au plain.log ""; rc=$?
+  [ "$rc" = 10 ] || problems="$problems; normal quit taken for an update"
+  au update.log "$setup"; rc=$?
+  [ "$rc" = 142 ] || problems="$problems; didn't wait for the running installer ($rc)"
+  au update.log "$app" || problems="$problems; updated app not recognized"
+  au update.log "" || problems="$problems; kept waiting after the installer was gone"
+  # shellcheck disable=SC2016  # literal text of play.sh
+  grep -q 'RGM_APP_UPDATES=$updates RGM_UPDATED=1 exec "$d/play.sh"' "$RGM_REPO/scripts/play.sh" ||
+    problems="$problems; play.sh no longer restarts after an app update"
+  if [ -z "$problems" ]; then
+    pass "play.sh restarts after Rapsodo's self-update"
+  else
+    fail "play.sh restarts after Rapsodo's self-update" "${problems#; }"
+  fi
 }
 
 # Compile what install.sh / play.sh compile, with their flags, plus the tier 2 test

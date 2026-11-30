@@ -149,6 +149,7 @@ drives ball flight.
 |---|---|
 | iTerm says **Rosetta 2 is not installed** (common after a macOS update) | Run `sudo softwareupdate --install-rosetta --agree-to-license`, then open the app again. Allow the iTerm prompt again if it comes back. |
 | **Could not open iTerm** | System Settings → Privacy & Security → Automation → turn on iTerm under **bash**. Open the app again. |
+| A **Rapsodo Golf Setup** window appears (Rapsodo updating its app, typically on the first launch) | Let it finish, then click **Finish**; it may be behind other windows. The launcher then restarts the app with the fixes. |
 | iTerm says **Monitor not connected yet** | The app starts anyway. The monitor turns itself off when idle: press its power button. After a replug it can take about 60 seconds to answer, then connect from the app. |
 | **The device manager could not start** | The launcher retries this on its own (up to 3 tries). If iTerm says it still failed, open an issue and attach `~/Library/Logs/RapsodoGolf-Wine-failed.log`. |
 | The Rapsodo app says **Device not found** | Wait a minute and retry. Check `~/Library/Logs/RapsodoGolf-usblink.log` for `feth0 DHCP (re)requested`. |
