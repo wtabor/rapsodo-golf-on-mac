@@ -23,7 +23,7 @@ NEED=2802
 # The installed libgstreamer's version as a dylib "current version" (2809 = 1.28.8),
 # or nothing when it's missing or has no x86_64 slice (Wine runs under Rosetta).
 installed_version() {
-  [ -f "$LIB" ] && lipo -archs "$LIB" 2>/dev/null | grep -qw x86_64 || return 0
+  [ -f "$LIB" ] && grep -qw x86_64 < <(lipo -archs "$LIB" 2>/dev/null) || return 0
   otool -L "$LIB" 2>/dev/null |
     awk 'NR == 2 { for (i = 1; i < NF; i++) if ($i == "current") { split($(i + 2), v, "."); print v[1] } }'
 }

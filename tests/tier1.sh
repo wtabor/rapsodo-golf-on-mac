@@ -145,6 +145,7 @@ t1_update() {
   fi
   t1_app_update
   t1_backup
+  t1_redact
 }
 
 # play.sh's two helpers for Rapsodo's self-update, against a sample log and a stub
@@ -211,6 +212,24 @@ t1_backup() {
     pass "backup.sh saves and restores the install"
   else
     fail "backup.sh saves and restores the install" "${problems#; }"
+  fi
+}
+
+# The troubleshooter's report is meant to be posted: personal data must not survive.
+t1_redact() {
+  local out u
+  u="$(id -un)"
+  out="$(printf '%s\n' 'login someone@example.com' 'MLM2-ABC123-1.0-4.1.19' \
+    '"serialNumber":"XY99887"' 'user_id=12345' '"latitude": 12.5' \
+    "/Users/$u/Library" "C:\\users\\$u\\AppData" 'id 123e4567-e89b-12d3-a456-426614174000' \
+    'DEBUG: device manager server start failed Error: exited with code 2' |
+    "$RGM_REPO/scripts/doctor.sh" --redact)"
+  if printf '%s' "$out" | grep -qE "example\.com|ABC123|XY99887|12345|12\.5|123e4567|[/\\]$u([/\\]|$)"; then
+    fail "doctor.sh removes personal data" "$(printf '%s' "$out" | tr '\n' ' ')"
+  elif ! printf '%s' "$out" | grep -q 'start failed Error: exited with code 2'; then
+    fail "doctor.sh removes personal data" "removed the error line itself"
+  else
+    pass "doctor.sh removes personal data"
   fi
 }
 

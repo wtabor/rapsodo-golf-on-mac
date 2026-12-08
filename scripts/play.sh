@@ -146,7 +146,7 @@ fi
 
 # Don't block on the monitor: the app is usable without it, and usb-link.sh keeps
 # watching in the background, so the link comes up whenever the monitor appears.
-if ifconfig feth0 2>/dev/null | grep -q "inet 192\.168\.36\."; then
+if grep -q "inet 192\.168\.36\." < <(ifconfig feth0 2>/dev/null); then
   echo "Monitor link up: $(ifconfig feth0 | awk '/inet /{print $2}')"
 else
   echo "Monitor not connected yet. Starting the app anyway: power the monitor on and"
@@ -187,7 +187,9 @@ for try in $(seq 1 "$tries"); do
     sleep 2
   else
     echo "error: the device manager still didn't start after $tries tries. Please open an" >&2
-    echo "issue and attach ~/Library/Logs/$(basename "$failed_log")." >&2
+    echo "issue and attach the troubleshooter's report, made now:" >&2
+    "$d/doctor.sh" >/dev/null 2>&1 && echo "  rapsodo-golf-report.txt on your Desktop" >&2 ||
+      echo "  (it failed; attach ~/Library/Logs/$(basename "$failed_log") instead)" >&2
   fi
 done
 [ "$result" = ok ] && echo "Rapsodo Golf started."

@@ -153,6 +153,13 @@ delete that folder too.
 
 ## Troubleshooting
 
+Start with the troubleshooter. It checks the usual causes and saves a report to your
+Desktop with emails, serials and your user name removed. It changes and sends nothing.
+
+```bash
+~/rapsodo-golf-on-mac/scripts/doctor.sh
+```
+
 | You see | Do this |
 |---|---|
 | iTerm says **Rosetta 2 is not installed** (common after a macOS update) | Run `sudo softwareupdate --install-rosetta --agree-to-license`, then open the app again. Allow the iTerm prompt again if it comes back. |
