@@ -75,6 +75,11 @@ report() {
   for zmq in "$games"/*/*/*_Data/Plugins/x86_64/libzmq.dll; do
     [ -f "$zmq" ] && [ ! -f "$zmq.orig" ] && problem "A downloaded game is not patched: ${zmq#"$games"/}"
   done
+  if [ -f "$RGM_PREFIX/user.reg" ]; then
+    local bad_res
+    bad_res="$(python3 -I "$d/fix_unity_resolution.py" --check "$RGM_PREFIX/user.reg" 2>/dev/null)" ||
+      problem "Corrupt Unity saved resolution (causes blank white screen with audio): $(printf '%s' "$bad_res" | tr '\n' '; ' | sed 's/; $//')"
+  fi
 
   usb="$(ioreg -p IOUSB -l 2>/dev/null | grep -c "\"idVendor\" = $((16#$RGM_USB_VID))")"
   if [ "$usb" = 0 ]; then

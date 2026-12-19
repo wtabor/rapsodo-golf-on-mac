@@ -146,6 +146,74 @@ t1_update() {
   t1_app_update
   t1_backup
   t1_redact
+  t1_unity_resolution
+}
+
+# fix_unity_resolution.py on a synthetic user.reg: flag and repair degenerate Unity
+# Screenmanager sizes (e.g. 1x1 after a display change), leave healthy games and
+# non-Rapsodo keys untouched, and stay idempotent.
+t1_unity_resolution() {
+  local sb="$WORK/unity_res" reg problems="" out rc
+  mkdir -p "$sb"
+  reg="$sb/user.reg"
+  cat >"$reg" <<'EOF'
+WINE REGISTRY Version 2
+
+[Software\\OtherVendor\\TinyApp] 1700000000
+"Screenmanager Resolution Height_h2627697771"=dword:00000001
+"Screenmanager Resolution Width_h182942802"=dword:00000001
+
+[Software\\Rapsodo\\DrivingRange] 1795198498
+"Screenmanager Resolution Height_h2627697771"=dword:00000438
+"Screenmanager Resolution Use Native_h1405027254"=dword:00000001
+"Screenmanager Resolution Width_h182942802"=dword:00000780
+
+[Software\\Rapsodo\\Practice_TargetRange] 1797641074
+"Screenmanager Resolution Height_h2627697771"=dword:00000001
+"Screenmanager Resolution Use Native_h1405027254"=dword:00000000
+"Screenmanager Resolution Width_h182942802"=dword:00000001
+
+[Software\\Rapsodo Studios\\Golf Simulation] 1795198519
+"Screenmanager Resolution Height_h2627697771"=dword:00000000
+"Screenmanager Resolution Width_h182942802"=dword:00000000
+EOF
+
+  rc=0
+  out="$(python3 -I "$RGM_REPO/scripts/fix_unity_resolution.py" --check "$reg" 2>&1)" || rc=$?
+  [ "$rc" = 1 ] || problems="$problems; --check expected exit 1 on corrupt reg (got $rc)"
+  case "$out" in
+    *"Practice_TargetRange"*"Golf Simulation"*) ;;
+    *) problems="$problems; --check missed corrupt sections: $out" ;;
+  esac
+  case "$out" in
+    *"DrivingRange"* | *"TinyApp"*) problems="$problems; --check flagged healthy/unrelated section" ;;
+  esac
+
+  python3 -I "$RGM_REPO/scripts/fix_unity_resolution.py" "$reg" >/dev/null 2>&1 ||
+    problems="$problems; repair exited non-zero"
+  python3 -I "$RGM_REPO/scripts/fix_unity_resolution.py" --check "$reg" >/dev/null 2>&1 ||
+    problems="$problems; --check still failed after repair"
+
+  # Unrelated vendor key must stay untouched, repaired Rapsodo keys must be 1920x1080 native.
+  grep -A2 'OtherVendor\\\\TinyApp' "$reg" | grep -q 'dword:00000001' ||
+    problems="$problems; modified non-Rapsodo section"
+  grep -A3 'Rapsodo\\\\Practice_TargetRange' "$reg" | grep -q '"Screenmanager Resolution Width_h182942802"=dword:00000780' ||
+    problems="$problems; Practice_TargetRange width not reset to 1920"
+  grep -A3 'Rapsodo\\\\Practice_TargetRange' "$reg" | grep -q '"Screenmanager Resolution Use Native_h1405027254"=dword:00000001' ||
+    problems="$problems; Practice_TargetRange Use Native not set to 1"
+  grep -A3 'Rapsodo Studios\\\\Golf Simulation' "$reg" | grep -q 'Use Native_h1405027254"=dword:00000001' ||
+    problems="$problems; Golf Simulation missing Use Native not inserted"
+
+  # Second run must be a silent no-op.
+  out="$(python3 -I "$RGM_REPO/scripts/fix_unity_resolution.py" "$reg" 2>&1)" ||
+    problems="$problems; second run exited non-zero"
+  [ -z "$out" ] || problems="$problems; second run was not silent: $out"
+
+  if [ -z "$problems" ]; then
+    pass "fix_unity_resolution.py repairs corrupt 1x1 resolutions"
+  else
+    fail "fix_unity_resolution.py repairs corrupt 1x1 resolutions" "${problems#; }"
+  fi
 }
 
 # play.sh's two helpers for Rapsodo's self-update, against a sample log and a stub

@@ -104,6 +104,11 @@ server_running || kill_wine
 # Nothing is running now: bring a missing install back from its backup, or else
 # refresh the backup (sign-in, settings, games). Never fatal.
 "$d/backup.sh" restore || echo "warning: restoring the backup failed" >&2
+# A display disconnect while a Unity game exits can leave a 1x1 saved resolution in
+# user.reg, causing URP volumetric clouds to throw every frame (blank white screen
+# with audio). Safe to edit here because wineserver is stopped.
+python3 -I "$d/fix_unity_resolution.py" "$RGM_PREFIX/user.reg" ||
+  echo "warning: checking Unity game resolutions failed" >&2
 "$d/backup.sh" save || echo "warning: saving the backup failed" >&2
 
 # Install any newer version of this project from GitHub, then start over with the
