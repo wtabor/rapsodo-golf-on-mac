@@ -26,7 +26,10 @@ extern char **environ;
 
 int main(void) {
     setenv("WINEPREFIX", RGM_PREFIX, 1);
-    setenv("WINEDEBUG", "-all", 1);
+    // Quiet, except for libraries that fail to load: if one of the device service's
+    // DLLs is missing or damaged, it exits with no other message, and the app only says
+    // "Your antivirus or Windows security may have blocked it".
+    setenv("WINEDEBUG", "-all,err+module", 1);
     // The games inherit this environment. Without these, DXVK on MoltenVK logs
     // ~500k "VkDescriptorPool exhausted" warnings (~86 MB) per 10-minute session.
     setenv("MVK_CONFIG_LOG_LEVEL", "1", 0);  // MoltenVK: errors only

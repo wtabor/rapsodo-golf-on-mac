@@ -1,8 +1,10 @@
 # Open follow-ups
 
 ## Bugs
-- [x] Troubleshooter scripts/doctor.sh added (12/08/2026, branch)
-- [ ] Reddit user: "device manager could not start" after 3 tries; need Wine-failed.log
+- [x] Troubleshooter scripts/doctor.sh added (12/08/2026)
+- [ ] 2 Reddit users: "couldn't start"; a library fails to load; need report ([note](notes/2026-12-28-couldnt-start-and-interrupted-update.md))
+- [x] New installs failed: Wine URL 404 since 11/30/2026; PR 6 merged (12/28/2026)
+- [ ] Fix 12 on app 1.3.0: window size and no-maximize edits don't apply
 - [ ] Backup restores a broken install if a user deletes the folder to reinstall
 - [x] Missing install loses sign-in and games: backup.sh added (11/30/2026)
 - [x] Cmd+V paste: fixed in 10-install-wine.sh, owner confirmed (11/30/2026)

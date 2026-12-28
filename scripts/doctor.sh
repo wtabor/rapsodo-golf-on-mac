@@ -94,15 +94,16 @@ report() {
 - none by these checks; see the log lines below}"
 
   show "Device service failure" "$logs/RapsodoGolf-Wine-failed.log" \
-    'device manager server start failed|start failure reason|exited with code|ENOENT|EPERM|EACCES|filelock|panic|wine: ' 20
+    'device manager server start failed|start failure reason|exited with code|ENOENT|EPERM|EACCES|filelock|panic|wine: |err:module|"event":"failed"' 20
   show "App log errors" "$logs/RapsodoGolf-Wine.log" \
-    'device manager server start failed|start failure reason|exited with code|panic:|wine: |Unhandled|"level":"(error|fatal)"' 12
+    'device manager server start failed|start failure reason|exited with code|panic:|wine: |err:module|Unhandled|"level":"(error|fatal)"' 12
   show "Fix log" "$logs/RapsodoGolf-heal.log" 'warning|error|skipped|not found|Traceback' 10
   show "USB link" "$logs/RapsodoGolf-usblink.log" 'ERROR|WARN|stall|restarting|waiting|missing' 8
   say ""
   say "== Wine crash reports"
   find "$logs/DiagnosticReports" /Library/Logs/DiagnosticReports -name 'wine*.ips' -mtime -7 2>/dev/null |
     sed 's|.*/||' | tail -5
+  return 0 # find fails when a folder doesn't exist; the report is still complete
 }
 
 report 2>&1 | redact >"$out" || { echo "couldn't write $out" >&2; exit 1; }

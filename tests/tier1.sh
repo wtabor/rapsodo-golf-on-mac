@@ -175,6 +175,10 @@ t1_app_update() {
   # shellcheck disable=SC2016  # literal text of play.sh
   grep -q 'RGM_APP_UPDATES=$updates RGM_UPDATED=1 exec "$d/play.sh"' "$RGM_REPO/scripts/play.sh" ||
     problems="$problems; play.sh no longer restarts after an app update"
+  # A relaunch must wait for a running updater before it clears Wine.
+  awk '/pgrep -f .super-app-clm-updater.* >\/dev\/null; then$/ && !/gone=/ {w = NR}
+       /wineserver" -k/ && !k {k = NR} END {exit !(w && k && w < k)}' "$RGM_REPO/scripts/play.sh" ||
+    problems="$problems; a relaunch can kill a running updater"
   if [ -z "$problems" ]; then
     pass "play.sh restarts after Rapsodo's self-update"
   else
@@ -230,6 +234,14 @@ t1_redact() {
     fail "doctor.sh removes personal data" "removed the error line itself"
   else
     pass "doctor.sh removes personal data"
+  fi
+  # A Mac without logs or crash reports still gets a report, and exit status 0.
+  mkdir -p "$WORK/newmac"
+  if HOME="$WORK/newmac" RGM_HOME="$WORK/newmac/none" "$RGM_REPO/scripts/doctor.sh" "$WORK/newmac/r.txt" >/dev/null 2>&1 &&
+    grep -q 'Problems found' "$WORK/newmac/r.txt"; then
+    pass "doctor.sh works on a Mac with no logs"
+  else
+    fail "doctor.sh works on a Mac with no logs"
   fi
 }
 

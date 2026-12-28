@@ -49,7 +49,8 @@ SCRIPTS = Path(__file__).resolve().parent
 KNOWN = {
     # Fix 1: scripts/30-build-libzmq.sh rebuilds exactly this libzmq 4.3.5, linked
     # against the app's libsodium-26.dll. 40 swaps it in without checking what's there.
-    "libzmq.dll": "6cdd06bfee2f1b4e1eb17d9d92245b0f743a40140a32db8c8fef452de7775675",
+    # Hashed without its Authenticode signature: 1.3.0 ships the same build, signed.
+    "libzmq.dll": "4443e42acf670987135bd1664262a27d0546b9e7f92e7b9dbd254b565d1b2ce3",
     "deviceManagerServer.exe": "87a254e92d2f76c604481d2e8d3b83aded53c3003ff676902763fff8d0ed77ee",
 }
 # What users would see if a check fails and the release reached them.
@@ -180,7 +181,8 @@ def check(app: Path, work: Path, feed_url: str | None = None) -> list[tuple[str,
 
     zmq = libs / "libzmq.dll"
     if zmq.is_file():
-        got = sha256(zmq)
+        got = subprocess.run([sys.executable, "-I", str(SCRIPTS / "pe_unsigned_sha256.py"), str(zmq)],
+                             check=True, capture_output=True, text=True).stdout.strip()
         same = got == KNOWN["libzmq.dll"]
         rows.append(("PASS" if same else "FAIL", "Fix 1", "stock `libzmq.dll` is the known 4.3.5 build",
                      "" if same else f"sha256 {got[:16]}…: 40 would still swap in our rebuilt 4.3.5, "

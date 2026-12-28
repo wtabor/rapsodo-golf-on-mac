@@ -93,6 +93,16 @@ if pgrep -f "RapsodoGolf.exe --no-sandbox" >/dev/null; then
   save_crash_logs
 fi
 
+# Rapsodo's updater may still be at work from an earlier launch, its window hidden
+# behind others. The cleanup below would kill it halfway through replacing the app's
+# files, and the app would never open again. Let it finish first.
+if server_running && pgrep -f 'super-app-clm-updater.*Setup\.exe' >/dev/null; then
+  echo "Rapsodo Golf is still updating itself. When its setup window says it is"
+  echo "complete, click Finish (it may be behind other windows)."
+  wait_for_update
+  sleep 3 # let the installer finish exiting
+fi
+
 # A crashed or force-quit session can leave Wine processes behind (renderer,
 # deviceManagerServer.exe) holding the app's database. The new device manager
 # then exits before binding a port: "The device manager could not start".
